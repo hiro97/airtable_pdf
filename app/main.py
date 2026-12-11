@@ -253,11 +253,15 @@ async def generate_document_get(
         "payslip": "급여명세서",
         "po": "발주서 (PO)",
         "employment": "재직증명서",
+        "invoice-krw": "인보이스 (KRW)",
+        "invoice-usd": "인보이스 (USD)",
     }
     attachment_field_map = {
         "payslip": "Paystub",
         "po": "PO Created",
         "employment": "Signed Agreement",
+        "invoice-krw": "Invoice File",
+        "invoice-usd": "Invoice File",
     }
     doc_display = doc_name_map.get(doc_type, doc_type.upper())
     attachment_field = attachment_field_map.get(doc_type, "첨부파일")

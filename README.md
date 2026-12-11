@@ -82,6 +82,18 @@ await fetch(serverUrl, {
 
 생성된 PDF는 `Signed Agreement`의 기존 파일을 유지한 채 **추가**됩니다.
 
+### 🧾 클라이언트 인보이스 (`Client Invoices` → `Invoice File`)
+- **원화 인보이스 (`Create an KRW Invoice` 버튼)** → Action: **Open URL**, URL Formula:
+  ```
+  "https://your-domain.com/generate/invoice-krw?record_id=" & RECORD_ID()
+  ```
+- **달러 인보이스 (`Invoice Create` / USD 버튼)** → Action: **Open URL**, URL Formula:
+  ```
+  "https://your-domain.com/generate/invoice-usd?record_id=" & RECORD_ID()
+  ```
+
+연결된 `Invoice Original Data` 항목과 `Client Info`를 모두 불러와 ZOO Digital 테마의 PDF를 생성하고 `Invoice File` 필드에 자동 첨부합니다.
+
 ---
 
 ## 🧩 3. 나중에 새로운 PDF 문서 추가하는 방법 (Extending New PDFs)

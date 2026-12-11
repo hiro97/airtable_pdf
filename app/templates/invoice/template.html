@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ invoice_no }}</title>
+  <style>
+    {{ inline_css | safe }}
+  </style>
+</head>
+<body>
+  <div class="brand-stripe"></div>
+
+  <table class="print-wrapper">
+    <thead>
+      <tr><td><div class="page-top-spacer"></div></td></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="page-content">
+          <!-- Header -->
+          <header class="header">
+            <div class="brand-col">
+              <div class="logo-wrap">
+                {% include 'employment/_zoo_horizontal.svg' %}
+              </div>
+              <div class="brand-tag">
+                <span class="brand-dot"></span>
+                <span>ZOO DIGITAL KOREA &middot; GLOBAL LOCALIZATION SERVICES</span>
+              </div>
+            </div>
+
+            <div class="title-col">
+              <div class="doc-type-row">
+                <span class="currency-pill">{{ currency_code }} INVOICE</span>
+                <h1 class="doc-title">INVOICE</h1>
+              </div>
+              <div class="invoice-no font-tabular">
+                <span>NO.</span>{{ invoice_no }}
+              </div>
+            </div>
+          </header>
+
+          <!-- 3-Column Metadata Cards -->
+          <section class="meta-grid">
+            <!-- Bill To -->
+            <div class="meta-card accent">
+              <div class="meta-card-title">
+                <span>BILL TO</span>
+                {% if client.code %}
+                <span class="client-code-badge font-tabular">{{ client.code }}</span>
+                {% endif %}
+              </div>
+              <div class="party-name">{{ client.name or '-' }}</div>
+              {% if client.address %}
+              <div class="party-detail">{{ client.address }}</div>
+              {% endif %}
+              {% if client.email %}
+              <div class="party-email">{{ client.email }}</div>
+              {% endif %}
+            </div>
+
+            <!-- Issued By -->
+            <div class="meta-card">
+              <div class="meta-card-title">
+                <span>ISSUED BY</span>
+              </div>
+              <div class="party-name">{{ issuer.name }}</div>
+              <div class="party-detail">{{ issuer.address }}</div>
+              <div class="party-email">Biz Reg No. {{ issuer.biz_no }}<br>{{ issuer.email }}</div>
+            </div>
+
+            <!-- Invoice Details -->
+            <div class="meta-card">
+              <div class="meta-card-title">
+                <span>INVOICE DETAILS</span>
+              </div>
+              <div class="detail-list">
+                <div class="detail-row">
+                  <span class="detail-label">Issue Date</span>
+                  <span class="detail-val font-tabular">{{ invoice_date or '-' }}</span>
+                </div>
+                {% if payment_terms %}
+                <div class="detail-row">
+                  <span class="detail-label">Payment Terms</span>
+                  <span class="detail-val">{{ payment_terms }}</span>
+                </div>
+                {% endif %}
+                <div class="detail-row">
+                  <span class="detail-label">Currency</span>
+                  <span class="detail-val">{{ currency_display }}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-label">Line Items</span>
+                  <span class="detail-val font-tabular">{{ items | length }}</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Line Items Section -->
+          <div class="section-bar">
+            <div class="section-title">BILLING BREAKDOWN &middot; PROJECT DETAILS</div>
+            <div class="section-count font-tabular">{{ items | length }} item{% if items | length != 1 %}s{% endif %}</div>
+          </div>
+
+          <table class="items-table">
+            <thead>
+              <tr>
+                <th class="col-no text-center">#</th>
+                <th class="col-desc">PROJECT / EPISODE &amp; DETAILS</th>
+                <th class="col-job">JOB TYPE</th>
+                <th class="col-lang text-center">LANGUAGE</th>
+                <th class="col-due text-center">DUE DATE</th>
+                <th class="col-rate text-right">RATE</th>
+                <th class="col-qty text-center">QTY</th>
+                <th class="col-amount text-right">AMOUNT</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if items %}
+              {% for item in items %}
+              <tr>
+                <td class="col-no text-center font-tabular">{{ "%02d" % item.no }}</td>
+                <td class="col-desc">
+                  <div class="item-title">{{ item.title }}</div>
+                  {% if item.subtitle %}
+                  <div class="item-episode">{{ item.subtitle }}</div>
+                  {% endif %}
+                  {% if item.po_number or item.client_contact or item.original_licence or item.pm %}
+                  <div class="item-meta-line">
+                    {% if item.po_number %}
+                    <span class="item-meta-tag"><strong>PO:</strong> {{ item.po_number }}</span>
+                    {% endif %}
+                    {% if item.client_contact %}
+                    <span class="item-meta-tag"><strong>Contact:</strong> {{ item.client_contact }}</span>
+                    {% endif %}
+                    {% if item.original_licence %}
+                    <span class="item-meta-tag"><strong>Type:</strong> {{ item.original_licence }}</span>
+                    {% endif %}
+                    {% if item.pm %}
+                    <span class="item-meta-tag"><strong>PM:</strong> {{ item.pm }}</span>
+                    {% endif %}
+                  </div>
+                  {% endif %}
+                  {% if item.note %}
+                  <div class="item-note">{{ item.note }}</div>
+                  {% endif %}
+                </td>
+                <td class="col-job">
+                  {% if item.job_type %}
+                  <span class="job-pill">{{ item.job_type }}</span>
+                  {% else %}
+                  <span style="color: #94A3B8;">-</span>
+                  {% endif %}
+                </td>
+                <td class="col-lang text-center">
+                  {% if item.source_lang and item.target_lang %}
+                  <span class="lang-text">{{ item.source_lang }}<span class="lang-arrow">&rarr;</span>{{ item.target_lang }}</span>
+                  {% elif item.source_lang or item.target_lang %}
+                  <span class="lang-text">{{ item.source_lang or item.target_lang }}</span>
+                  {% else %}
+                  <span style="color: #94A3B8;">-</span>
+                  {% endif %}
+                </td>
+                <td class="col-due text-center font-tabular">{{ item.due_date or '-' }}</td>
+                <td class="col-rate text-right font-tabular">{{ item.rate_formatted or '-' }}</td>
+                <td class="col-qty text-center font-tabular">{{ item.runtime_display }}</td>
+                <td class="col-amount text-right font-tabular amount-cell">{{ item.amount_formatted }}</td>
+              </tr>
+              {% endfor %}
+              {% else %}
+              <tr>
+                <td colspan="8" class="empty-row">No linked line items found in Invoice Original Data.</td>
+              </tr>
+              {% endif %}
+            </tbody>
+          </table>
+
+          <!-- Bottom Section: Payment Details + Notes | Totals -->
+          <section class="bottom-section">
+            <div class="left-stack">
+              <div class="bank-card">
+                <div class="bank-heading">WIRE TRANSFER / BANK INFORMATION</div>
+                <div class="bank-grid">
+                  <div class="bank-item">
+                    <span class="bank-label">Bank Name</span>
+                    <span class="bank-value">{{ bank.bank_name }}</span>
+                  </div>
+                  <div class="bank-item">
+                    <span class="bank-label">Account Holder</span>
+                    <span class="bank-value">{{ bank.holder }}</span>
+                  </div>
+                  <div class="bank-item">
+                    <span class="bank-label">Account Number</span>
+                    <span class="bank-value font-tabular">{{ bank.account_no }}</span>
+                  </div>
+                  <div class="bank-item">
+                    <span class="bank-label">SWIFT / BIC Code</span>
+                    <span class="bank-value font-tabular">{{ bank.swift_code }}</span>
+                  </div>
+                  <div class="bank-item">
+                    <span class="bank-label">Bank Phone</span>
+                    <span class="bank-value font-tabular">{{ bank.phone }}</span>
+                  </div>
+                  <div class="bank-item">
+                    <span class="bank-label">Reference</span>
+                    <span class="bank-value font-tabular">{{ invoice_no }}</span>
+                  </div>
+                </div>
+              </div>
+
+              {% if note %}
+              <div class="notes-card">
+                <div class="notes-heading">NOTES &amp; REMARKS</div>
+                <div class="notes-text">{{ note }}</div>
+              </div>
+              {% endif %}
+            </div>
+
+            <div class="summary-box">
+              <div class="summary-rows">
+                <div class="summary-row">
+                  <span class="summary-label">Subtotal</span>
+                  <span class="summary-val font-tabular">{{ summary.subtotal_formatted }}</span>
+                </div>
+                {% if summary.show_vat %}
+                <div class="summary-row">
+                  <span class="summary-label">{{ summary.vat_label }}</span>
+                  <span class="summary-val font-tabular">{{ summary.vat_formatted }}</span>
+                </div>
+                {% endif %}
+              </div>
+              <div class="summary-total">
+                <span class="summary-total-label">TOTAL DUE ({{ currency_code }})</span>
+                <span class="summary-total-val font-tabular">{{ summary.total_formatted }}</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Footer -->
+          <footer class="doc-footer">
+            <div>
+              <strong>{{ issuer.name }}</strong> &middot; Please contact <strong>{{ issuer.email }}</strong> for any billing inquiries.
+            </div>
+            <div class="font-tabular">
+              Thank you for your business.
+            </div>
+          </footer>
+        </td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr><td><div class="page-bottom-spacer"></div></td></tr>
+    </tfoot>
+  </table>
+</body>
+</html>
